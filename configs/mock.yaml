@@ -25,11 +25,11 @@ nsc:                            # Group 2
   radius_relation: toy
   radius_scatter_dex: 0.2
   relaxation: toy
+  merger_clock: toy
 
 emri:                           # Group 3
   rate_curve: toy
   rate_normalization: toy
-  merger_clock: toy
 
 universe:                       # Steps 4-5
   shell_dt: 1.0e8               # 100 Myr shells [yr]

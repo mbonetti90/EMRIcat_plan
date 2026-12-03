@@ -52,6 +52,7 @@ C_PC_YR = 0.30660139378555057
 #
 # Producers:  group1 -> mbh.py    group2 -> nsc.py    group3 -> emri.py
 #             universe -> universe.py (all random draws)
+#             detection -> src/detection/detect.py (separate task)
 
 # fmt: off
 COLUMNS = {
@@ -69,7 +70,7 @@ COLUMNS = {
     "nsc_mass":           ("Msun",    "universe", "NSC mass: Group-2 median relation + drawn scatter (0 without NSC)"),
     "nsc_reff":           ("pc",      "universe", "NSC effective radius: Group-2 median relation + drawn scatter"),
     "t_relax":            ("yr",      "group2",   "Relaxation time of the nucleus (sets the clock of the EMRI rate curve)"),
-    "t_between_mergers":  ("yr",      "group3",   "Time between two major mergers, drawn from the Group-3 merger clock"),
+    "t_between_mergers":  ("yr",      "universe", "Time between two major mergers, drawn from the Group-2 merger clock"),
     "t_since_merger":     ("yr",      "universe", "Time since the last major merger (NSC reset), drawn in [0, t_between_mergers]"),
     "emri_rate_peak":     ("1/yr",    "group3",   "Peak EMRI rate of the Broggi+22 curve for this nucleus"),
     "t_emri_peak":        ("yr",      "group3",   "Time of the peak of the EMRI rate after the NSC reset"),
@@ -77,6 +78,11 @@ COLUMNS = {
     "n_emri_expected":    ("",        "universe", "Expected EMRIs in the mission: weight * rate * T_obs / (1+z)"),
     # ---- one row per EMRI (final list, input of the detection step) --------
     "event_redshift":     ("",        "universe", "Redshift of the EMRI, drawn uniformly in comoving volume inside the shell"),
+    # ---- added by the detection step (src/detection/) ----------------------
+    "luminosity_distance": ("Mpc",    "detection", "Luminosity distance of the EMRI"),
+    "co_mass":            ("Msun",    "detection", "Mass of the compact object spiralling into the MBH"),
+    "snr":                ("",        "detection", "LISA signal-to-noise ratio"),
+    "detected":           ("",        "detection", "1 if the EMRI passes the detection criterion"),
 }
 # fmt: on
 
@@ -87,7 +93,7 @@ REQUIRED_GALAXY_COLUMNS = ("galaxy_id", "mbh_mass", "stellar_mass", "number_dens
 def print_contract() -> None:
     """Print the data contract (``python -m emricat.core``)."""
     for name, (unit, producer, desc) in COLUMNS.items():
-        print(f"{name:18s} [{unit:7s}] {producer:8s}  {desc}")
+        print(f"{name:19s} [{unit:7s}] {producer:9s}  {desc}")
 
 
 # =============================================================================

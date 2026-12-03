@@ -1,36 +1,39 @@
-# Detection (to be implemented later)
+# Detection: separate task, run after EMRIcat
 
-This folder will contain the detection step: deciding which of the EMRIs
-produced by EMRIcat LISA would detect. It is deliberately kept separate from
-the `emricat` package, which stops at the list of EMRIs.
+EMRIcat ends with one list of EMRIs per model. This task decides which of them
+LISA would detect. Everything is in `detect.py`: functions still to be written
+raise `NotImplementedError`, and toy versions let the step run today.
 
-## Input: one EMRI list per model
+```bash
+python -m emricat.pipeline configs/mock.yaml                          # -> output/mock_emris.h5
+```
 
-`python -m emricat.pipeline configs/<model>.yaml` writes
-`output/<model>_emris.h5`, with:
+```bash
+python -m detection.detect output/mock_emris.h5 --sources toy --snr toy   # -> output/mock_detected.h5
+```
+
+## What to write (in `detect.py`)
+
+| function | what it does |
+|---|---|
+| `sources_baseline` | draws the source parameters the SNR needs for every EMRI: compact-object mass, MBH spin, eccentricity, inclination, sky position, plunge time within the mission, ... |
+| `snr_fitting_formula` | SNR of every EMRI, e.g. a fitting formula in MBH mass, spin and luminosity distance, calibrated on full waveforms (FastEMRIWaveforms) |
+| threshold | command-line option `--threshold` (default SNR ≥ 20) |
+
+Declare every new column in `COLUMNS` in `src/emricat/core.py`.
+Then remove `@todo` from `test_detection_snr_fitting_formula` in `tests/test_todo.py` and complete the test.
+
+## Input and output
+
+The input is `output/<model>_emris.h5`, written by `python -m emricat.pipeline`:
 
 | HDF5 path | content |
 |---|---|
-| `/emris/<column>` | one entry per EMRI; columns and units are listed in `src/emricat/core.py` (`COLUMNS`) and stored as `unit`/`description` attributes of each dataset |
+| `/emris/<column>` | one entry per EMRI; columns and units in `COLUMNS` in `src/emricat/core.py` (also stored as `unit`/`description` attributes) |
 | `/emris` attributes | `model`, `t_obs_yr` (mission duration), `seed` |
-| `/snapshots/<column>` | per-snapshot summary (shell edges, expected and drawn EMRIs) |
-| file attribute `config` | the full run configuration (YAML text) |
+| `/snapshots/<column>` | per-snapshot summary (shells, expected and drawn EMRIs) |
+| file attribute `config` | the full EMRIcat configuration (YAML text) |
 
-Most relevant columns for detection: `event_redshift`, `mbh_mass` [Msun],
-`stellar_mass` [Msun], `emri_rate` [1/yr].
-
-Read a list with:
-
-```python
-from emricat.core import Catalogue
-emris = Catalogue.read_hdf5("output/TNG100_emris.h5", "emris")
-```
-
-## To do
-
-* Choose the detection criterion, e.g. an SNR fitting formula as a function of
-  MBH mass, spin and luminosity distance, with a threshold (SNR >= 20?), possibly
-  calibrated on full waveforms (FastEMRIWaveforms).
-* Draw the extra EMRI parameters the SNR needs (compact object mass,
-  eccentricity, inclination, sky position, MBH spin, plunge time in the mission).
-* Output: the detected-EMRI catalogue per model.
+The output `output/<model>_detected.h5` holds the same `/emris` rows plus
+`luminosity_distance`, the source parameters, `snr` and `detected`, with
+the detection settings as attributes.

@@ -70,7 +70,7 @@ EMRIcat/
 │   └── ...                # MBHcat model data
 ├── src/
 │   ├── emricat/           # the EMRIcat Python package (see "Code framework" below)
-│   ├── detection/         # detection step, reads the EMRI lists (to be implemented)
+│   ├── detection/         # detection step (separate task): SNR of the EMRIs in the lists
 │   └── hdf5_MBHcat_catalog_v2.1.py   # MBHcat v2.1 catalogue script (defines the HDF5 format we read)
 ├── configs/               # YAML run configurations
 ├── scripts/               # command-line utilities
@@ -113,12 +113,12 @@ EMRIcat takes the galaxy + MBH models of MBHcat, adds a nuclear star cluster
 (NSC) to each galaxy, assigns an EMRI rate from two-body relaxation only
 (Broggi+22), and draws single EMRIs by Monte Carlo. **Running the same chain on
 every model isolates the effect of the MBH mass function on what LISA sees.**
-The result is one list of EMRIs per model. Detection (SNR, ...) is a separate,
-later step in `src/detection/`, which reads those lists.
+The result is one list of EMRIs per model. Detection (SNR, threshold) is a
+separate task in `src/detection/`, which reads those lists.
 
-> **Status: skeleton.** The chain runs end to end. The physics functions of
-> Groups 2 and 3 are stubs: they raise `NotImplementedError` until filled in.
-> Toy versions of every ingredient (`src/emricat/mock.py`) let everything run today.
+> **Status: skeleton.** The chain runs end to end. The functions of Groups 2
+> and 3 and of the detection task are stubs: they raise `NotImplementedError`
+> until filled in. Toy versions of every ingredient let everything run today.
 
 ## The package: one file per part
 
@@ -127,14 +127,17 @@ src/emricat/
 ├── core.py        units, the data contract (COLUMNS), the Catalogue container   ← read first
 ├── config.py      every run option with its default
 ├── mbh.py         GROUP 1   MBH + host galaxies from the MBHcat files      (Step 1)
-├── nsc.py         GROUP 2   nuclear star cluster relations                  (Step 2)
-├── emri.py        GROUP 3   EMRI rate curve and merger clock                (Step 3)
+├── nsc.py         GROUP 2   nuclear star cluster relations, merger clock    (Step 2)
+├── emri.py        GROUP 3   EMRI rate curve                                 (Step 3)
 ├── universe.py    replicas in cosmic shells + ALL random draws -> EMRI list  (Steps 4-5)
 ├── pipeline.py    runs the chain for one model and writes the EMRI list
 ├── plotting.py    common style and standard plots (one section per group)
 ├── mock.py        toy versions of every ingredient (testing only, NOT physics)
 ├── emricat.mplstyle
 └── data/          small reference tables (Broggi+22 curve, merger-interval table)
+
+src/detection/
+└── detect.py      DETECTION  source parameters, SNR, detection threshold  (separate task)
 ```
 
 ## How the chain works
@@ -152,28 +155,35 @@ src/emricat/
                  1. nucleus or not       from f_nuc(M_*)               ← nsc.py  (GROUP 2)
                  2. NSC mass and radius  median relation + scatter     ← nsc.py
                     relaxation time                                     ← nsc.py
-                 3. time between mergers from the merger clock         ← emri.py (GROUP 3)
-                 4. time since merger    -> EMRI rate Γ(t)             ← emri.py
+                 3. time between mergers from the merger clock         ← nsc.py
+                 4. time since merger    -> EMRI rate Γ(t)             ← emri.py (GROUP 3)
                  5. λ = Γ T_obs / (1+z)
                  6. n ~ Poisson(λ)       -> each success is one EMRI
         ▼
- output/<model>_emris.h5      one row per EMRI      ->  src/detection/ (later)
+ output/<model>_emris.h5      one row per EMRI
+        │
+        ▼
+ detection/detect.py          source parameters, SNR, threshold           DETECTION
+        ▼
+ output/<model>_detected.h5
 ```
 
 Groups 2 and 3 write **physical relations only** (medians, probabilities,
-curves, distributions). Every random draw is made in `universe.py`, in one place.
+curves, distributions). Every random draw of the EMRI population is made in
+`universe.py`, in one place.
 
 | File | Owner | Slides | Status / what to do |
 |---|---|---|---|
 | `mbh.py` | **Group 1** | 4 | reads MBHcat v2.1. To do: check each model (several MBHs per galaxy, stellar-mass definition, resolution cuts); denser snapshots |
-| `nsc.py` | **Group 2** | 5-6 | to fill: occupation fraction (Hoyer+21, double logistic), M_NSC (Hoyer+23), R_eff (Pechetti+20), scatter values, relaxation time |
-| `emri.py` | **Group 3** | 7-10 | to fill: Broggi+22 curve table and normalisation (Γ̂_E, t_E), merger clock from merger trees |
+| `nsc.py` | **Group 2** | 5-6, 9-10 | to fill: occupation fraction (Hoyer+21, double logistic), M_NSC (Hoyer+23), R_eff (Pechetti+20), scatter values, relaxation time, merger clock from merger trees |
+| `emri.py` | **Group 3** | 7-8 | to fill: Broggi+22 curve table and normalisation (Γ̂_E, t_E) |
 | `universe.py` | coordinators | 12-14 | working |
+| `detection/detect.py` | **Detection** | 14 | to fill: source parameters, SNR formula, threshold (see `src/detection/README.md`) |
 
 List the functions still to write with:
 
 ```bash
-grep -n "NotImplementedError" src/emricat/*.py
+grep -n "NotImplementedError" src/emricat/*.py src/detection/*.py
 ```
 
 ## Quick start
@@ -193,6 +203,10 @@ python scripts/make_diagnostic_plots.py output/mock_emris.h5 --outdir figures
 ```
 
 ```bash
+python -m detection.detect output/mock_emris.h5 --sources toy --snr toy
+```
+
+```bash
 python -m emricat.core
 ```
 
@@ -202,6 +216,9 @@ it). The mock run takes about a second and writes `output/mock_emris.h5`:
 * `/emris`: one row per EMRI (galaxy, NSC and rate properties, `event_redshift`);
 * `/snapshots`: one row per snapshot (shell, replicas, expected and drawn EMRIs, CPU time);
 * file attribute `config`: the full configuration used.
+
+The detection command then writes `output/mock_detected.h5`: the same EMRIs
+plus luminosity distance, source parameters, `snr` and `detected`.
 
 To run on a real model, copy `configs/baseline_template.yaml` and set
 `population.path` to the model's MBHcat file in `data/`. The run then stops
@@ -238,7 +255,7 @@ a second-order effect since λ ≪ 1. Validate K against the brute force (`null`
 
 * Relaxation-time definition: it must match the one used to scale the Broggi+22 curves (`nsc.py`).
 * Rate curve beyond t/t_E ≈ 10: power law, constant, or zero? (`emri.py`).
-* Merger interval containing a random time: length-weighted distribution or not? (`emri.py`).
+* Merger interval containing a random time: length-weighted distribution or not? (`nsc.py`).
 * Time since the last merger capped at the age of the Universe (`universe.py`).
 * Each model's own cosmology vs Planck18 for the shell volumes (`universe.py`).
 * MBHcat v2.1 has one row per MBH: galaxies with several MBHs appear more than once (`mbh.py`).

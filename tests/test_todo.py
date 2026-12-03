@@ -42,6 +42,10 @@ def test_group2_milky_way_relaxation_time():
 
 
 @todo
+def test_group2_mean_merger_interval():
+    """Slide 10: <Delta t> ~ 2 Gyr at z = 0 and ~0.5 Gyr at z ~ 2 (within x2)."""
+
+@todo
 def test_group3_broggi22_curve_peaks_at_one():
     from emricat.emri import broggi22_curve
 
@@ -55,5 +59,5 @@ def test_group3_milky_way_peak_rate():
 
 
 @todo
-def test_group3_mean_merger_interval():
-    """Slide 10: <Delta t> ~ 2 Gyr at z = 0 and ~0.5 Gyr at z ~ 2 (within x2)."""
+def test_detection_snr_fitting_formula():
+    """Reproduce a few SNR values of the chosen reference (e.g. Babak+17 horizon at SNR = 20)."""

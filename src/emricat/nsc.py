@@ -1,9 +1,9 @@
 """
-GROUP 2 -- Nuclear star clusters (Step 2, slides 5-6).
+GROUP 2 -- Nuclear star clusters and the merger clock (Step 2, slides 5-6, 9-10).
 
 This file contains the PHYSICAL RELATIONS only, as plain functions of numpy
 arrays. No random numbers here: the random draws (nucleus or not, scatter
-around the relations) are made in universe.py, for every replica.
+around the relations, merger times) are made in universe.py, for every replica.
 
 What Group 2 provides
 ---------------------
@@ -13,6 +13,8 @@ What Group 2 provides
 * relaxation time       t_relax(M_NSC, R_eff, M_bh)  [yr]
 * the scatter of the mass and radius relations [dex] -> set in the config
   (``nsc.mass_scatter_dex``, ``nsc.radius_scatter_dex``)
+* merger clock: the distribution of the time between two major mergers,
+  which destroy the cusp and reset the nucleus (A. Trinca, from merger trees)
 
 Choices so far
 --------------
@@ -119,6 +121,34 @@ def relaxation_influence_radius(nsc_mass, nsc_reff, mbh_mass, m_star=1.0):
 
 
 # =============================================================================
+# Merger clock: time between two major mergers  [yr]  (slides 9-10)
+# =============================================================================
+# A major merger destroys the cusp and resets the nucleus (t = 0 of the EMRI
+# rate curve). A snapshot does not tell when the last one happened, so
+# universe.py draws, for every replica, the interval Delta_t between two
+# mergers from this clock, and then the time since the last merger in [0, Delta_t].
+#
+# Interface: a QUANTILE function (inverse cumulative distribution)
+#     merger_interval(stellar_mass, redshift, u) -> Delta_t [yr]
+# where u in (0, 1) are uniform random numbers supplied by universe.py.
+# For a tabulated distribution: interpolate its inverse CDF at u.
+#
+# Open question (inspection paradox): the interval that contains a random
+# observation time is longer, on average, than a typical interval (it follows
+# Delta_t p(Delta_t) / <Delta_t>). Decide whether the merger-tree distribution
+# should be length-weighted.
+def merger_interval_trees(stellar_mass, redshift, u, table_path: str = ""):
+    """Quantiles of the time between major mergers from merger trees (A. Trinca). BASELINE.
+
+    Plan: a pre-computed table (in src/emricat/data/) of the cumulative
+    distribution of Delta_t in bins of (log M_*, z, mass ratio); interpolate
+    its inverse at u for each replica (vectorised over the bins).
+    Expected trend (slide 10): <Delta_t> ~ 2 Gyr at z = 0, ~0.5 Gyr at z ~ 2.
+    """
+    raise NotImplementedError("Group 2: merger_interval_trees")
+
+
+# =============================================================================
 # Available choices: config key -> function.  "toy" = mock.py, TESTING ONLY.
 # =============================================================================
 OCCUPATION = {"all": occupation_all, "hoyer21": occupation_hoyer21, "double_logistic": occupation_double_logistic}
@@ -131,3 +161,4 @@ NSC_MASS = {
 }
 NSC_RADIUS = {"pechetti20": nsc_radius_pechetti20, "toy": mock.toy_nsc_radius}
 RELAXATION = {"half_mass": relaxation_half_mass, "influence_radius": relaxation_influence_radius, "toy": mock.toy_relaxation_time}
+MERGER_CLOCK = {"merger_trees": merger_interval_trees, "toy": mock.toy_merger_interval}

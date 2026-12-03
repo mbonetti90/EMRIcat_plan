@@ -26,7 +26,7 @@ emricat-run = "emricat.pipeline:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["emricat*"]
+include = ["emricat*", "detection*"]
 
 [tool.setuptools.package-data]
 emricat = ["*.mplstyle", "data/*"]

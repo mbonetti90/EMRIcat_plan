@@ -5,14 +5,15 @@
 | Group | File | What you write |
 |---|---|---|
 | Group 1 | `src/emricat/mbh.py` | MBH population readers |
-| Group 2 | `src/emricat/nsc.py` | NSC relations: occupation, mass, radius, relaxation time |
-| Group 3 | `src/emricat/emri.py` | EMRI rate curve and normalisation, merger clock |
+| Group 2 | `src/emricat/nsc.py` | NSC relations: occupation, mass, radius, relaxation time; merger clock |
+| Group 3 | `src/emricat/emri.py` | EMRI rate curve and normalisation |
 | coordinators | `src/emricat/universe.py` | replicas and all the random draws |
+| Detection | `src/detection/detect.py` | source parameters, SNR, detection threshold (see `src/detection/README.md`) |
 
 Functions still to be written raise `NotImplementedError`. List them with:
 
 ```bash
-grep -n "NotImplementedError" src/emricat/*.py
+grep -n "NotImplementedError" src/emricat/*.py src/detection/*.py
 ```
 
 ## Filling a function: the recipe
@@ -21,7 +22,8 @@ grep -n "NotImplementedError" src/emricat/*.py
    units, references and open questions. Keep the signature: `universe.py` calls it.
 2. **No random numbers in `mbh.py`, `nsc.py`, `emri.py`.** Write the physical
    relation (e.g. the *median* M_NSC, the *probability* f_nuc, the *quantile
-   function* of the merger interval). All draws happen in `universe.py`.
+   function* of the merger interval). All draws of the EMRI population happen
+   in `universe.py`. (The detection step draws its own source parameters.)
 3. **Work on numpy arrays**, one element per galaxy or replica. Avoid Python loops.
 4. **Units:** Msun, pc, yr, 1/yr (see the top of `src/emricat/core.py`).
 5. **Literature values** go in as keyword defaults, citing paper and equation.

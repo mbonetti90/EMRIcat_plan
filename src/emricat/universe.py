@@ -20,7 +20,7 @@ Step 5 (slide 14): every replica gets its own random draws
     1. nucleus or not          Bernoulli(f_nuc(M_*))                 f_nuc from nsc.py
     2. NSC mass and radius     median relation x 10^N(0, scatter)    relations from nsc.py
                                -> relaxation time                    nsc.py
-    3. time between mergers    Delta_t from the merger clock         emri.py
+    3. time between mergers    Delta_t from the merger clock         nsc.py
     4. time since last merger  t ~ U(0, Delta_t) -> rate Gamma(t)    curve from emri.py
     5. expected EMRIs          lambda = Gamma T_obs / (1+z)          (clocks at z tick slower)
     6. observed EMRIs          n ~ Poisson(lambda)  (usually 0, rarely 1)
@@ -195,7 +195,7 @@ def _rate_curve(name: str):
     return _pick(emri.RATE_CURVE, name, "emri.rate_curve")()  # loaded once per run
 
 
-def draw_emri_rates(rep: Catalogue, cfg_emri, age: float, rng) -> None:
+def draw_emri_rates(rep: Catalogue, cfg, age: float, rng) -> None:
     """Draws 3-4: time between mergers, time since the last merger, EMRI rate at that time.
 
     The time since the last merger is capped at the age of the Universe ``age`` [yr]
@@ -203,16 +203,16 @@ def draw_emri_rates(rep: Catalogue, cfg_emri, age: float, rng) -> None:
     Replicas without a nucleus have zero rate (two-body relaxation only).
     """
     n = len(rep)
-    clock = _pick(emri.MERGER_CLOCK, cfg_emri.merger_clock, "emri.merger_clock")
+    clock = _pick(nsc.MERGER_CLOCK, cfg.nsc.merger_clock, "nsc.merger_clock")
     dt_merger = clock(rep["stellar_mass"], rep["redshift"], rng.uniform(size=n))
     t_since = np.minimum(rng.uniform(size=n) * dt_merger, age)
 
     has = rep["has_nsc"] == 1
     gamma_hat, t_peak, rate = np.zeros(n), np.full(n, np.nan), np.zeros(n)
     if has.any():
-        norm = _pick(emri.RATE_NORMALIZATION, cfg_emri.rate_normalization, "emri.rate_normalization")
+        norm = _pick(emri.RATE_NORMALIZATION, cfg.emri.rate_normalization, "emri.rate_normalization")
         gamma_hat[has], t_peak[has] = norm(rep["mbh_mass"][has], rep["nsc_mass"][has], rep["nsc_reff"][has], rep["t_relax"][has])
-        rate[has] = gamma_hat[has] * _rate_curve(cfg_emri.rate_curve)(t_since[has] / t_peak[has])
+        rate[has] = gamma_hat[has] * _rate_curve(cfg.emri.rate_curve)(t_since[has] / t_peak[has])
 
     rep["t_between_mergers"], rep["t_since_merger"] = dt_merger, t_since
     rep["emri_rate_peak"], rep["t_emri_peak"], rep["emri_rate"] = gamma_hat, t_peak, rate
@@ -247,7 +247,7 @@ def simulate_shell(galaxies: Catalogue, shell: Shell, cfg) -> tuple[Catalogue, d
     for j, rep in enumerate(replica_chunks(galaxies, n_sim, weight, cfg.run.chunk_size)):
         rng = np.random.default_rng([cfg.run.seed, shell.index, j + 1])
         draw_nuclei(rep, cfg.nsc, rng)
-        draw_emri_rates(rep, cfg.emri, age, rng)
+        draw_emri_rates(rep, cfg, age, rng)
         emris.append(draw_emris(rep, shell, cfg.run.t_obs, rng))
         n_rep += len(rep)
         expected += float(rep["n_emri_expected"].sum())

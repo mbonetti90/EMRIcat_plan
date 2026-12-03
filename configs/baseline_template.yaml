@@ -23,18 +23,18 @@ population:                     # GROUP 1 (slide 4)
   min_stellar_mass: 0.0         # resolution cut [Msun]
   min_mbh_mass: 0.0             # resolution cut [Msun]
 
-nsc:                            # GROUP 2 (slides 5-6)
+nsc:                            # GROUP 2 (slides 5-6, 9-10)
   occupation: all               # "all" | "hoyer21" | "double_logistic"
   mass_relation: hoyer23
   mass_scatter_dex: 0.0         # TODO: value from Hoyer+23
   radius_relation: pechetti20
   radius_scatter_dex: 0.0       # TODO: value from Pechetti+20
   relaxation: half_mass         # must match the definition used by Broggi+22
+  merger_clock: merger_trees    # time between major mergers (A. Trinca)
 
-emri:                           # GROUP 3 (slides 7-10)
+emri:                           # GROUP 3 (slides 7-8)
   rate_curve: broggi22          # needs src/emricat/data/broggi22_fig6_emri.txt
   rate_normalization: broggi22
-  merger_clock: merger_trees
 
 universe:                       # STEPS 4-5 (slides 12-14)
   shell_dt: 1.0e8               # 100 Myr shells [yr]; null = midpoints between snapshots

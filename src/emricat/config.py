@@ -45,13 +45,13 @@ class NSCConfig:  # GROUP 2
     radius_relation: str = "pechetti20"  # key of nsc.NSC_RADIUS
     radius_scatter_dex: float = 0.0  # log-normal scatter around the radius relation
     relaxation: str = "half_mass"  # key of nsc.RELAXATION
+    merger_clock: str = "merger_trees"  # key of nsc.MERGER_CLOCK
 
 
 @dataclass
 class EMRIConfig:  # GROUP 3
     rate_curve: str = "broggi22"  # key of emri.RATE_CURVE
     rate_normalization: str = "broggi22"  # key of emri.RATE_NORMALIZATION
-    merger_clock: str = "merger_trees"  # key of emri.MERGER_CLOCK
 
 
 @dataclass

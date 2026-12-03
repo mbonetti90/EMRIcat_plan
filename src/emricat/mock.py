@@ -53,12 +53,12 @@ def toy_relaxation_time(nsc_mass, nsc_reff, mbh_mass, m_star=1.0, ln_lambda=10.0
     return 0.138 * np.sqrt(n_star) * np.asarray(nsc_reff) ** 1.5 / (np.sqrt(m_star * G_PC3_MSUN_YR2) * ln_lambda)
 
 
-# ---- Group 3 ----------------------------------------------------------------
 def toy_merger_interval(stellar_mass, redshift, u):
-    """Quantiles of an exponential distribution with mean 2 Gyr / (1+z)^1.2 (rough slide-10 trend)."""
+    """Merger clock: quantiles of an exponential distribution with mean 2 Gyr / (1+z)^1.2 (rough slide-10 trend)."""
     return -2.0 * GYR / (1.0 + np.asarray(redshift)) ** 1.2 * np.log1p(-np.asarray(u))
 
 
+# ---- Group 3 ----------------------------------------------------------------
 def toy_rate_curve(x):
     """f(x = t/t_E) with f(1) = 1: rises as x e^(1-x), then declines as x^-0.6."""
     x = np.asarray(x, dtype=float)
