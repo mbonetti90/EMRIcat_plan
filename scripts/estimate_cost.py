@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Back-of-the-envelope cost of the brute-force Monte Carlo (Steps 4-5).
+"""Back-of-the-envelope cost of the brute-force Monte Carlo (Group 4, Steps 4-5).
 
 Given the box size and number of galaxies per snapshot of a model, prints the
 copies of each galaxy per shell (slide 12), the total number of replicas out
