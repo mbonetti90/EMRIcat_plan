@@ -5,8 +5,8 @@ import h5py
 import numpy as np
 import pytest
 
-from emricat import mbh
 from emricat.config import config_from_dict
+from emricat.group1_mbh import mbh
 
 BOX = 100.0  # cMpc
 

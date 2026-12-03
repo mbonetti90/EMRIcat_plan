@@ -2,33 +2,39 @@
 
 ## Where your code goes
 
+Each group has its own directory in `src/emricat/`:
+
 | Group | File | What you write |
 |---|---|---|
-| Group 1 | `src/emricat/mbh.py` | MBH population readers |
-| Group 2 | `src/emricat/nsc.py` | NSC relations: occupation, mass, radius, relaxation time; merger clock |
-| Group 3 | `src/emricat/emri.py` | EMRI rate curve and normalisation |
-| coordinators | `src/emricat/universe.py` | replicas and all the random draws |
-| Detection | `src/detection/detect.py` | source parameters, SNR, detection threshold (see `src/detection/README.md`) |
+| 1 | `group1_mbh/mbh.py` | MBH population readers |
+| 2 | `group2_nsc/nsc.py` | NSC relations: occupation, mass, radius, relaxation time; merger clock |
+| 3 | `group3_emri/emri.py` | EMRI rate curve and normalisation |
+| 4 | `group4_universe/universe.py` | replicas and all the random draws -> EMRI lists |
+| 5 | `group5_detection/detect.py` | source parameters, SNR, detection threshold (see its `README.md`) |
+
+The files directly in `src/emricat/` (`core.py`, `config.py`, `pipeline.py`,
+`plotting.py`, `mock.py`) are shared: change them only after agreeing with the others.
 
 Functions still to be written raise `NotImplementedError`. List them with:
 
 ```bash
-grep -n "NotImplementedError" src/emricat/*.py src/detection/*.py
+grep -rn "NotImplementedError" src/emricat/
 ```
 
 ## Filling a function: the recipe
 
 1. **Read the docstring and the top of the file.** They give the signature,
    units, references and open questions. Keep the signature: `universe.py` calls it.
-2. **No random numbers in `mbh.py`, `nsc.py`, `emri.py`.** Write the physical
-   relation (e.g. the *median* M_NSC, the *probability* f_nuc, the *quantile
-   function* of the merger interval). All draws of the EMRI population happen
-   in `universe.py`. (The detection step draws its own source parameters.)
+2. **No random numbers in groups 1-3.** Write the physical relation (e.g. the
+   *median* M_NSC, the *probability* f_nuc, the *quantile function* of the
+   merger interval). All draws of the EMRI population happen in Group 4's
+   `universe.py`. (Group 5 draws its own source parameters.)
 3. **Work on numpy arrays**, one element per galaxy or replica. Avoid Python loops.
 4. **Units:** Msun, pc, yr, 1/yr (see the top of `src/emricat/core.py`).
 5. **Literature values** go in as keyword defaults, citing paper and equation.
 6. **Test:** in `tests/test_todo.py`, remove `@todo` from your test and complete it.
-7. **Plot:** add a diagnostic plot to your group's section of `src/emricat/plotting.py`.
+7. **Plot:** add a diagnostic plot to your group's section of `src/emricat/plotting.py`
+   (or, for plots only your group needs, a `plots.py` in your directory).
 8. **Switch it on:** if your function is the new baseline, set it in
    `configs/baseline_template.yaml`.
 

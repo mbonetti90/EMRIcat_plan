@@ -16,7 +16,7 @@ def test_group1_real_mbhcat_file():
 
 @todo
 def test_group2_hoyer21_is_one_half_at_m50():
-    from emricat.nsc import occupation_hoyer21
+    from emricat.group2_nsc.nsc import occupation_hoyer21
 
     assert occupation_hoyer21(np.array([10**8.63]))[0] == pytest.approx(0.5)
 
@@ -47,7 +47,7 @@ def test_group2_mean_merger_interval():
 
 @todo
 def test_group3_broggi22_curve_peaks_at_one():
-    from emricat.emri import broggi22_curve
+    from emricat.group3_emri.emri import broggi22_curve
 
     x = np.linspace(0.05, 10, 2000)
     assert x[np.argmax(broggi22_curve()(x))] == pytest.approx(1.0, abs=0.1)

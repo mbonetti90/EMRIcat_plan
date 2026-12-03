@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from detection.detect import detect, main
 from emricat.core import Catalogue
+from emricat.group5_detection.detect import detect, main
 from emricat.pipeline import run, write_output
 
 

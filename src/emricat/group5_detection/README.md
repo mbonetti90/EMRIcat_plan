@@ -1,6 +1,6 @@
-# Detection: separate task, run after EMRIcat
+# Group 5: detection (separate step, run on the EMRI lists)
 
-EMRIcat ends with one list of EMRIs per model. This task decides which of them
+Groups 1-4 end with one list of EMRIs per model. Group 5 decides which of them
 LISA would detect. Everything is in `detect.py`: functions still to be written
 raise `NotImplementedError`, and toy versions let the step run today.
 
@@ -9,7 +9,7 @@ python -m emricat.pipeline configs/mock.yaml                          # -> outpu
 ```
 
 ```bash
-python -m detection.detect output/mock_emris.h5 --sources toy --snr toy   # -> output/mock_detected.h5
+python -m emricat.group5_detection.detect output/mock_emris.h5 --sources toy --snr toy   # -> output/mock_detected.h5
 ```
 
 ## What to write (in `detect.py`)

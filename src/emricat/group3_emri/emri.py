@@ -4,7 +4,7 @@ GROUP 3 -- EMRI rate over time (Step 3, slides 7-8).
 This file contains the PHYSICAL INGREDIENTS only. No random numbers here:
 the random draws are made in universe.py, for every replica. The time since
 the last major merger (when the nucleus was reset) comes from the merger
-clock of Group 2 (nsc.py).
+clock of Group 2 (group2_nsc/nsc.py).
 
 The time-dependent EMRI rate (Broggi+22, MNRAS 514, 3270)
 --------------------------------------------------------
@@ -34,7 +34,7 @@ import numpy as np
 
 from emricat import mock
 
-DATA_DIR = Path(__file__).resolve().parent / "data"
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"  # src/emricat/data/
 
 
 # =============================================================================

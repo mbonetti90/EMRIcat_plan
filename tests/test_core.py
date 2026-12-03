@@ -3,9 +3,9 @@
 import numpy as np
 import pytest
 
-from emricat import universe
 from emricat.config import config_from_dict
 from emricat.core import MYR, Catalogue
+from emricat.group4_universe import universe
 
 
 def test_catalogue(tmp_path):

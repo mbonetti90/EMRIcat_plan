@@ -3,8 +3,8 @@
 import h5py
 import numpy as np
 
-from emricat import universe
 from emricat.core import Catalogue
+from emricat.group4_universe import universe
 from emricat.pipeline import run, write_output
 
 

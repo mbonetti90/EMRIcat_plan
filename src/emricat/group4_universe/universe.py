@@ -1,10 +1,10 @@
 """
-STEPS 4-5 -- Fill the Universe and draw the EMRIs (slides 12-14).
+GROUP 4 -- Fill the Universe and draw the EMRIs (Steps 4-5, slides 12-14).
 
 This is the only file where RANDOM NUMBERS are drawn. Starting from the
 galaxies of one snapshot, it produces the list of EMRIs that LISA would see
 from the corresponding shell of the Universe: one row per EMRI. Those lists
-(one per model) are the input of the detection step (src/detection/).
+(one per model) are the input of the detection step (Group 5, group5_detection/detect.py).
 
 What happens for each snapshot
 ------------------------------
@@ -50,8 +50,9 @@ import numpy as np
 from astropy import cosmology as _astropy_cosmology
 from astropy import units as u
 
-from emricat import emri, nsc
 from emricat.core import C_PC_YR, GYR, MPC, Catalogue
+from emricat.group2_nsc import nsc
+from emricat.group3_emri import emri
 
 # =============================================================================
 # Cosmology (plain numbers in cMpc and yr)

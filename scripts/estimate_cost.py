@@ -15,7 +15,11 @@ import argparse
 
 import numpy as np
 
-from emricat.universe import cosmic_time, redshift_at_cosmic_time, shell_volume_thin
+from emricat.group4_universe.universe import (
+    cosmic_time,
+    redshift_at_cosmic_time,
+    shell_volume_thin,
+)
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

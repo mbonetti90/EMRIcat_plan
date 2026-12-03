@@ -29,7 +29,6 @@ import numpy as np
 from emricat import mock
 from emricat.core import REQUIRED_GALAXY_COLUMNS, Catalogue
 
-
 # Every reader has the same two methods:
 #     available_redshifts() -> sorted array of snapshot redshifts
 #     read_snapshot(z)      -> Catalogue with the columns listed above

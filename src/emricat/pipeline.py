@@ -3,11 +3,11 @@ Run the EMRIcat chain for one MBH population model (slide 3):
 
     for each snapshot z of the model:
         galaxies = mbh.read_galaxies(...)              # Step 1  (Group 1)
-        emris    = universe.simulate_shell(...)        # Steps 4-5, calling nsc.py (Group 2)
+        emris    = universe.simulate_shell(...)        # Steps 4-5 (Group 4), calling nsc.py (Group 2)
                                                        #            and emri.py (Group 3)
     write all EMRIs to  <output_dir>/<model_name>_emris.h5
 
-The output file (input of the detection step, src/detection/) contains
+The output file (input of the detection step, Group 5) contains
     /emris       one row per EMRI, columns as in core.COLUMNS
     /snapshots   one row per snapshot: shell edges and volume, number of
                  replicas, expected and drawn EMRIs, CPU time
@@ -26,9 +26,10 @@ import h5py
 import numpy as np
 import yaml
 
-from emricat import mbh, universe
 from emricat.config import Config, load_config
 from emricat.core import Catalogue
+from emricat.group1_mbh import mbh
+from emricat.group4_universe import universe
 
 
 def run(cfg: Config, verbose: bool = True) -> tuple[Catalogue, dict]:

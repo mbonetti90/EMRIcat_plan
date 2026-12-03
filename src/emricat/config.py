@@ -6,7 +6,8 @@ below. Missing options take the default; misspelled options raise an error.
 
 Physical prescriptions are chosen BY NAME: e.g. ``nsc.mass_relation: hoyer23``
 picks ``nsc.NSC_MASS["hoyer23"]``. To see the available names, look at the
-dictionaries at the bottom of mbh.py, nsc.py and emri.py.
+dictionaries at the bottom of group1_mbh/mbh.py, group2_nsc/nsc.py and
+group3_emri/emri.py.
 """
 
 from __future__ import annotations
@@ -55,7 +56,7 @@ class EMRIConfig:  # GROUP 3
 
 
 @dataclass
-class UniverseConfig:  # STEPS 4-5
+class UniverseConfig:  # GROUP 4
     shell_dt: float | None = 1.0e8  # cosmic-time width of each shell [yr]; None = midpoints between snapshots
     max_replicas_per_galaxy: int | None = None  # None = brute force; K = at most K weighted replicas per galaxy
 

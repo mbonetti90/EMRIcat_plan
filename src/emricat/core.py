@@ -50,9 +50,10 @@ C_PC_YR = 0.30660139378555057
 # Each step ADDS columns to the Catalogue it receives. All columns are listed
 # here with unit, producer and meaning. To add a column, add it here first.
 #
-# Producers:  group1 -> mbh.py    group2 -> nsc.py    group3 -> emri.py
-#             universe -> universe.py (all random draws)
-#             detection -> src/detection/detect.py (separate task)
+# Producers (one directory each in src/emricat/):
+#     group1 -> group1_mbh/mbh.py              group2 -> group2_nsc/nsc.py
+#     group3 -> group3_emri/emri.py            group4 -> group4_universe/universe.py (all random draws)
+#     group5 -> group5_detection/detect.py (separate step, run on the EMRI lists)
 
 # fmt: off
 COLUMNS = {
@@ -64,25 +65,25 @@ COLUMNS = {
     "halo_mass":          ("Msun",    "group1",   "Dark matter mass of the host (NaN if not provided)"),
     "number_density":     ("cMpc^-3", "group1",   "Comoving number density represented by the galaxy (1/V_box for simulations)"),
     "redshift":           ("",        "group1",   "Redshift of the snapshot"),
-    # ---- one row per replica of a galaxy in the cosmic shell (universe) ----
-    "replica_weight":     ("",        "universe", "Real galaxies represented by this replica (1 in brute-force mode)"),
-    "has_nsc":            ("",        "universe", "1 if the replica hosts a nuclear star cluster (drawn from the occupation fraction)"),
-    "nsc_mass":           ("Msun",    "universe", "NSC mass: Group-2 median relation + drawn scatter (0 without NSC)"),
-    "nsc_reff":           ("pc",      "universe", "NSC effective radius: Group-2 median relation + drawn scatter"),
+    # ---- one row per replica of a galaxy in the cosmic shell (Group 4) ----
+    "replica_weight":     ("",        "group4",   "Real galaxies represented by this replica (1 in brute-force mode)"),
+    "has_nsc":            ("",        "group4",   "1 if the replica hosts a nuclear star cluster (drawn from the occupation fraction)"),
+    "nsc_mass":           ("Msun",    "group4",   "NSC mass: Group-2 median relation + drawn scatter (0 without NSC)"),
+    "nsc_reff":           ("pc",      "group4",   "NSC effective radius: Group-2 median relation + drawn scatter"),
     "t_relax":            ("yr",      "group2",   "Relaxation time of the nucleus (sets the clock of the EMRI rate curve)"),
-    "t_between_mergers":  ("yr",      "universe", "Time between two major mergers, drawn from the Group-2 merger clock"),
-    "t_since_merger":     ("yr",      "universe", "Time since the last major merger (NSC reset), drawn in [0, t_between_mergers]"),
+    "t_between_mergers":  ("yr",      "group4",   "Time between two major mergers, drawn from the Group-2 merger clock"),
+    "t_since_merger":     ("yr",      "group4",   "Time since the last major merger (NSC reset), drawn in [0, t_between_mergers]"),
     "emri_rate_peak":     ("1/yr",    "group3",   "Peak EMRI rate of the Broggi+22 curve for this nucleus"),
     "t_emri_peak":        ("yr",      "group3",   "Time of the peak of the EMRI rate after the NSC reset"),
-    "emri_rate":          ("1/yr",    "universe", "Source-frame EMRI rate at t_since_merger"),
-    "n_emri_expected":    ("",        "universe", "Expected EMRIs in the mission: weight * rate * T_obs / (1+z)"),
-    # ---- one row per EMRI (final list, input of the detection step) --------
-    "event_redshift":     ("",        "universe", "Redshift of the EMRI, drawn uniformly in comoving volume inside the shell"),
-    # ---- added by the detection step (src/detection/) ----------------------
-    "luminosity_distance": ("Mpc",    "detection", "Luminosity distance of the EMRI"),
-    "co_mass":            ("Msun",    "detection", "Mass of the compact object spiralling into the MBH"),
-    "snr":                ("",        "detection", "LISA signal-to-noise ratio"),
-    "detected":           ("",        "detection", "1 if the EMRI passes the detection criterion"),
+    "emri_rate":          ("1/yr",    "group4",   "Source-frame EMRI rate at t_since_merger"),
+    "n_emri_expected":    ("",        "group4",   "Expected EMRIs in the mission: weight * rate * T_obs / (1+z)"),
+    # ---- one row per EMRI (final list of Group 4, input of Group 5) --------
+    "event_redshift":     ("",        "group4",   "Redshift of the EMRI, drawn uniformly in comoving volume inside the shell"),
+    # ---- added by the detection step (Group 5) ----------------------------
+    "luminosity_distance":("Mpc",     "group5",   "Luminosity distance of the EMRI"),
+    "co_mass":            ("Msun",    "group5",   "Mass of the compact object spiralling into the MBH"),
+    "snr":                ("",        "group5",   "LISA signal-to-noise ratio"),
+    "detected":           ("",        "group5",   "1 if the EMRI passes the detection criterion"),
 }
 # fmt: on
 

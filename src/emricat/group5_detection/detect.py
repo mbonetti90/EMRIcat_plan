@@ -1,8 +1,8 @@
 """
-DETECTION -- which of the EMRIs would LISA detect?  (separate task, after EMRIcat)
+GROUP 5 -- Detection: which of the EMRIs would LISA detect?
 
-EMRIcat stops at the list of EMRIs of each model (one row per EMRI). This
-step reads that list, gives every EMRI the source parameters the
+Groups 1-4 end with the list of EMRIs of each model (one row per EMRI). This
+step runs separately, afterwards: it reads that list, gives every EMRI the source parameters the
 signal-to-noise ratio (SNR) depends on, computes the SNR and applies the
 detection criterion.
 
@@ -10,11 +10,11 @@ detection criterion.
     output:  output/<model>_detected.h5   the same EMRIs + source parameters, snr, detected
 
 Usage:
-    python -m detection.detect output/mock_emris.h5 --sources toy --snr toy
-    python -m detection.detect output/TNG100_emris.h5            # baseline choices
+    python -m emricat.group5_detection.detect output/mock_emris.h5 --sources toy --snr toy
+    python -m emricat.group5_detection.detect output/TNG100_emris.h5            # baseline choices
 
-What the detection task provides
---------------------------------
+What Group 5 provides
+---------------------
 1. source parameters for every EMRI (function ``sources_baseline``):
    compact-object mass, MBH spin, eccentricity, inclination, sky position,
    plunge time within the mission, ... Random draws are allowed here: this
@@ -38,7 +38,7 @@ import numpy as np
 from astropy import units as u
 
 from emricat.core import Catalogue
-from emricat.universe import COSMOLOGY
+from emricat.group4_universe.universe import COSMOLOGY
 
 
 def luminosity_distance(z):
@@ -52,12 +52,12 @@ def luminosity_distance(z):
 def sources_baseline(emris: Catalogue, rng) -> None:
     """Add the source parameters the SNR needs, one value per EMRI.
 
-    TODO (Detection):
+    TODO (Group 5):
     * choose the parameters and their distributions (CO mass, MBH spin,
       eccentricity at plunge, inclination, sky position, plunge time, ...);
     * declare every new column in COLUMNS in src/emricat/core.py.
     """
-    raise NotImplementedError("Detection: sources_baseline")
+    raise NotImplementedError("Group 5: sources_baseline")
 
 
 def sources_toy(emris: Catalogue, rng) -> None:
@@ -74,9 +74,9 @@ def snr_fitting_formula(emris: Catalogue) -> np.ndarray:
     Available columns: mbh_mass [Msun], event_redshift, luminosity_distance [Mpc],
     co_mass [Msun] and whatever sources_baseline adds.
 
-    TODO (Detection): choose the formula (e.g. Babak+17-like) and give its reference.
+    TODO (Group 5): choose the formula (e.g. Babak+17-like) and give its reference.
     """
-    raise NotImplementedError("Detection: snr_fitting_formula")
+    raise NotImplementedError("Group 5: snr_fitting_formula")
 
 
 def snr_toy(emris: Catalogue) -> np.ndarray:

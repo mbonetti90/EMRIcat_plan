@@ -22,7 +22,8 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from emricat import emri, nsc
+from emricat.group2_nsc import nsc
+from emricat.group3_emri import emri
 
 # =============================================================================
 # Style
