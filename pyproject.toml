@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "emricat"
-version = "0.0.1"
+version = "0.0.2"
 description = "EMRI rates and catalogues from MBH population models (MBHcat spin-off)"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -29,7 +29,7 @@ where = ["src"]
 include = ["emricat*"]
 
 [tool.setuptools.package-data]
-emricat = ["plotting/*.mplstyle", "data/*"]
+emricat = ["*.mplstyle", "data/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

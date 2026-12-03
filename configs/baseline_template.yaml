@@ -1,52 +1,41 @@
 # =====================================================================
-# BASELINE configuration (slides 4-14). Template for science runs:
-# copy it, set model_name / population.path, and run
+# BASELINE configuration (the choices of the slides). Template for
+# science runs: copy it, set model_name and population.path, and run
 #
 #   python -m emricat.pipeline configs/<my_model>.yaml
 #
-# It will fail with NotImplementedError until the groups fill the stubs:
-# that is expected, the error tells you which function is missing.
-# Every option and its default is documented in src/emricat/config.py.
+# Until the groups fill in their functions, the run stops with a
+# NotImplementedError naming the missing function: that is expected.
+# All options and their defaults: src/emricat/config.py
 # =====================================================================
 run:
-  model_name: TNG100            # free label, used for the output file name
+  model_name: TNG100            # label; output goes to output/<model_name>_emris.h5
   output_dir: output
   seed: 12345
-  t_obs: 4.0                    # [yr]
+  t_obs: 4.0                    # LISA mission duration [yr]
   z_max: 4.0                    # EMRI horizon for LISA (slide 3)
   chunk_size: 2000000
 
 population:                     # GROUP 1 (slide 4)
-  reader: mbhcat                # MBHcat format v2.1 (see src/hdf5_MBHcat_catalog_v2.1.py)
-  path: data/TNG100.hdf5        # one HDF5 file per model, from the shared Drive (not in git)
-  redshifts: null               # null = all available snapshots up to z_max
+  reader: mbhcat                # MBHcat format v2.1
+  path: data/TNG100.hdf5        # the model's MBHcat file (shared Drive, not in git)
+  redshifts: null               # null = all snapshots up to z_max
   min_stellar_mass: 0.0         # resolution cut [Msun]
-  min_mbh_mass: 0.0             # [Msun]
-  params: {}                    # reader-specific options (none needed for mbhcat)
+  min_mbh_mass: 0.0             # resolution cut [Msun]
 
 nsc:                            # GROUP 2 (slides 5-6)
   occupation: all               # "all" | "hoyer21" | "double_logistic"
-  occupation_params: {}
-  mass_relation: hoyer23        # adopted baseline
-  mass_scatter_dex: 0.0         # TODO: set from Hoyer+23
-  radius_relation: pechetti20   # adopted baseline
-  radius_scatter_dex: 0.0       # TODO: set from Pechetti+20
-  relaxation: half_mass         # must match Broggi+22 definition!
-  relaxation_params: {}
+  mass_relation: hoyer23
+  mass_scatter_dex: 0.0         # TODO: value from Hoyer+23
+  radius_relation: pechetti20
+  radius_scatter_dex: 0.0       # TODO: value from Pechetti+20
+  relaxation: half_mass         # must match the definition used by Broggi+22
 
 emri:                           # GROUP 3 (slides 7-10)
   rate_curve: broggi22          # needs src/emricat/data/broggi22_fig6_emri.txt
   rate_normalization: broggi22
-  rate_params: {}
-  merger_clock: merger_trees    # A. Trinca
-  merger_clock_params: {}
-  time_since_merger: uniform    # "uniform" | "length_biased"
+  merger_clock: merger_trees
 
 universe:                       # STEPS 4-5 (slides 12-14)
-  shell_dt: 1.0e8               # 100 Myr; null = midpoints between snapshots
-  shell_volume: exact           # "exact" | "thin_shell"
-  replica_rounding: poisson     # "poisson" | "stochastic_round"
+  shell_dt: 1.0e8               # 100 Myr shells [yr]; null = midpoints between snapshots
   max_replicas_per_galaxy: null # null = brute force (reference)
-  event_redshift: uniform_in_volume
-  detection: none               # SNR criterion to be defined
-  detection_params: {}

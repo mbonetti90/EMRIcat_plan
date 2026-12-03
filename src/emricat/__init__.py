@@ -1,21 +1,21 @@
 """
-EMRICat: EMRI rates and catalogues from MBH population models.
+EMRIcat: EMRI catalogues from MBH population models.
 
-A spin-off of MBHcat: take the same galaxy and MBH models, add a nuclear
-star cluster to each galaxy, assign an EMRI rate from two-body relaxation
-only (Broggi+22), and draw single events by Monte Carlo.
+The chain, one file per part (read them in this order):
 
-Package map (see README.md for the full picture)
-------------------------------------------------
-emricat.mbh        GROUP 1  MBH + host galaxy populations from MBHcat (HDF5)
-emricat.nsc        GROUP 2  nuclear star clusters (occupation, mass, radius, t_relax)
-emricat.emri       GROUP 3  merger clock + time-dependent EMRI rate (Broggi+22)
-emricat.universe   STEPS 4-5 replicas in cosmic shells, Poisson draw, detection
-emricat.plotting   common plotting style and standard diagnostic plots
-emricat.pipeline   glues everything together (python -m emricat.pipeline config.yaml)
+    core.py       units, the data contract (COLUMNS), the Catalogue container
+    config.py     every run option with its default
+    mbh.py        GROUP 1   MBH + host galaxies from the MBHcat files      (Step 1)
+    nsc.py        GROUP 2   nuclear star cluster relations                  (Step 2)
+    emri.py       GROUP 3   EMRI rate curve and merger clock                (Step 3)
+    universe.py   replicas in cosmic shells and ALL the random draws,
+                  ending with the list of EMRIs                             (Steps 4-5)
+    pipeline.py   runs everything for one model:  python -m emricat.pipeline config.yaml
+    plotting.py   common style and standard plots
+    mock.py       toy versions of every ingredient (testing only)
 
-Shared infrastructure: catalogue (data container), columns (data contract),
-config, units, cosmology, rng, registry, mock (toy versions of every step).
+Detection (SNR, ...) is a separate later step that reads the EMRI lists:
+see src/detection/.
 """
 
-__version__ = "0.0.1"
+__version__ = "0.0.2"

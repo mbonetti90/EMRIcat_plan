@@ -1,20 +1,26 @@
 #!/usr/bin/env python
-"""Print the structure (groups, datasets, shapes, attributes) of an HDF5 file.
+"""Print the structure (groups, datasets with shape and dtype, attributes) of HDF5 files.
 
-First thing to run on a new MBHcat file (Group 1):
-
-    python scripts/inspect_hdf5.py path/to/file.h5
+    python scripts/inspect_hdf5.py data/TNG100.hdf5
 """
 
-import argparse
+import sys
 
-from emricat.mbh.hdf5_utils import hdf5_tree
+import h5py
+
+
+def show(name, obj):
+    indent = "  " * name.count("/")
+    if isinstance(obj, h5py.Dataset):
+        print(f"{indent}{name.split('/')[-1]}  [shape={obj.shape}, dtype={obj.dtype}]")
+    else:
+        print(f"{indent}{name.split('/')[-1]}/")
+    for k, v in list(obj.attrs.items())[:10]:
+        print(f"{indent}  @{k} = {v!r}"[:200])
+
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("files", nargs="+")
-    p.add_argument("--max-attrs", type=int, default=10)
-    args = p.parse_args()
-    for f in args.files:
-        print(hdf5_tree(f, max_attrs=args.max_attrs))
-        print()
+    for path in sys.argv[1:]:
+        print(path)
+        with h5py.File(path, "r") as f:
+            f.visititems(show)
